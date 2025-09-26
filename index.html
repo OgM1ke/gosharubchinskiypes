@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ГОША РУБЧИНСКИЙ</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #000;
+      color: white;
+      font-family: Helvetica, Arial, sans-serif;
+    }
+    canvas {
+      max-width: 90vw;
+      max-height: 90vh;
+      border: 2px solid #222;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 8px;
+      border: none;
+      background: white;
+      color: black;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <button id="download">Скачать картинку</button>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const text = "ГОША РУБЧИНСКИЙ";
+    const margin = 60;
+
+
+    const img = new Image();
+    img.crossOrigin = "anonymous"; 
+    fetch("https://dog.ceo/api/breeds/image/random")
+  .then(r => r.json())
+  .then(data => {
+    img.crossOrigin = "anonymous"; 
+    img.src = data.message;
+  });
+
+    img.onload = () => {
+      canvas.width = img.width;
+      canvas.height = img.height;
+
+      ctx.drawImage(img, 0, 0);
+
+      const maxWidth = canvas.width - margin * 2;
+      let fontSize = 100; 
+      ctx.font = `bold ${fontSize}px Helvetica`;
+      while (ctx.measureText(text).width > maxWidth && fontSize > 10) {
+        fontSize--;
+        ctx.font = `bold ${fontSize}px Helvetica`;
+      }
+     
+      ctx.fillStyle = "white";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowBlur = 8;
+
+     
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+    };
+
+    document.getElementById("download").addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = "gosha.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+  </script>
+</body>
+</html>
